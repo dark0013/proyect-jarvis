@@ -3,16 +3,16 @@ from modules.brain import Brain
 brain = Brain()
 
 print("🧠 Jarvis iniciado")
-print("Escribe salir para terminar")
+print("Escribe 'salir' para terminar")
 
 while True:
 
     user = input("\nTú: ")
 
-    if user.lower() == "salir":
+    if user.lower().strip() == "salir":
         break
 
-    response = brain.ask(user)
+    response = brain.process(user)
 
     print("\nJarvis:")
     print(response)
