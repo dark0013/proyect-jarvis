@@ -1,18 +1,41 @@
+import argparse
+
 from modules.brain import Brain
+from modules.voice import VoiceAssistant
 
 
-brain = Brain()
+def run_text_mode(brain):
+    print("Jarvis iniciado")
+    print("Escribe 'salir' para terminar")
 
-print("Jarvis iniciado")
-print("Escribe 'salir' para terminar")
+    while True:
+        user = input("\nTu: ")
 
-while True:
-    user = input("\nTú: ")
+        if user.lower().strip() == "salir":
+            break
 
-    if user.lower().strip() == "salir":
-        break
+        response = brain.process(user)
 
-    response = brain.process(user)
+        print("\nJarvis:")
+        print(response)
 
-    print("\nJarvis:")
-    print(response)
+
+def main():
+    parser = argparse.ArgumentParser(description="Jarvis")
+    parser.add_argument(
+        "--voice",
+        action="store_true",
+        help="escuchar por microfono y responder con voz",
+    )
+    args = parser.parse_args()
+
+    brain = Brain()
+
+    if args.voice:
+        VoiceAssistant(brain).run()
+    else:
+        run_text_mode(brain)
+
+
+if __name__ == "__main__":
+    main()
