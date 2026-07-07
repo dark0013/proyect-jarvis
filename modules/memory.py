@@ -96,6 +96,18 @@ class Memory:
         ).fetchall()
         return list(reversed(rows))
 
+    def get_interaction_history(self, limit=80):
+        rows = self.conn.execute(
+            """
+            SELECT id, user_text, response, created_at
+            FROM memory
+            ORDER BY created_at DESC, id DESC
+            LIMIT ?
+            """,
+            (limit,)
+        ).fetchall()
+        return [dict(row) for row in reversed(rows)]
+
     def add_reminder(self, text, remind_at):
         self.conn.execute(
             "INSERT INTO reminders (text, remind_at) VALUES (?, ?)",

@@ -1,7 +1,9 @@
 import argparse
 import json
+import threading
+import time
 
-from config import HUD_ENABLED, HUD_OPEN_BROWSER
+from config import HUD_ENABLED, HUD_OPEN_BROWSER, HUD_WITH_VOICE
 from modules.brain import Brain
 from modules.health import format_health_report, run_health_check
 from modules.hud_server import set_brain, start_hud_server
@@ -49,6 +51,15 @@ def run_text_mode(brain, enable_proactive=False):
             monitor.stop()
 
 
+def run_idle_loop():
+    print("Jarvis activo. Pulsa Ctrl+C para salir.")
+    try:
+        while True:
+            time.sleep(1)
+    except KeyboardInterrupt:
+        print("\nJarvis detenido.")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Jarvis")
     parser.add_argument(
@@ -60,6 +71,11 @@ def main():
         "--hud",
         action="store_true",
         help="abre la interfaz grafica HUD futurista",
+    )
+    parser.add_argument(
+        "--no-voice",
+        action="store_true",
+        help="con --hud, desactiva el microfono automatico",
     )
     parser.add_argument(
         "--daemon",
@@ -86,11 +102,23 @@ def main():
     hud_active = args.hud or HUD_ENABLED
     maybe_start_hud(brain, hud_active)
 
+    use_voice = args.voice or (hud_active and HUD_WITH_VOICE and not args.no_voice)
+
+    if hud_active and use_voice and not args.voice:
+        print("Modo voz activo junto al HUD. Di 'jarvis' para hablar.")
+        voice_thread = threading.Thread(
+            target=lambda: VoiceAssistant(brain).run(),
+            daemon=True,
+        )
+        voice_thread.start()
+        run_idle_loop()
+        return
+
     if args.voice:
         VoiceAssistant(brain).run()
         return
 
-    run_text_mode(brain, enable_proactive=args.daemon or args.hud)
+    run_text_mode(brain, enable_proactive=args.daemon or hud_active)
 
 
 if __name__ == "__main__":

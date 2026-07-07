@@ -27,3 +27,10 @@
 2026-07-07 18:04:06,836 | INFO | jarvis.hud | HUD iniciado en http://127.0.0.1:8765
 2026-07-07 18:04:06,836 | INFO | jarvis.proactive | Monitor proactivo iniciado
 2026-07-07 18:04:06,836 | INFO | jarvis.proactive | Monitor proactivo iniciado
+2026-07-07 18:05:33,560 | INFO | jarvis.brain | Respuesta agente generada
+2026-07-07 18:05:33,560 | INFO | jarvis.brain | Respuesta agente generada
+2026-07-07 18:08:40,412 | INFO | jarvis.brain | Comando local: hola jarvis
+2026-07-07 18:09:36,861 | INFO | jarvis.agent | Tool call: get_system_status | {}
+2026-07-07 18:09:36,861 | INFO | jarvis.agent | Tool call: get_system_status | {}
+2026-07-07 18:09:42,877 | INFO | jarvis.brain | Respuesta agente generada
+2026-07-07 18:09:42,877 | INFO | jarvis.brain | Respuesta agente generada

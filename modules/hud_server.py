@@ -13,6 +13,7 @@ from pydantic import BaseModel
 
 from config import DEFAULT_CITY, HUD_HOST, HUD_PORT, USER_TITLE
 from modules.health import run_health_check
+from modules.hud_history import build_grouped_history
 from modules.hud_state import hud_state
 from modules.logger import setup_logger
 from modules.tools import get_battery_status, get_weather
@@ -76,15 +77,15 @@ def create_app():
     @app.get("/api/history")
     async def history():
         if not _brain:
-            return {"items": []}
+            return {"sessions": [], "topics": [], "items": []}
 
-        rows = _brain.memory.get_recent_interactions(limit=12)
-        return {
-            "items": [
-                {"user": row["user_text"], "jarvis": row["response"]}
-                for row in rows
-            ]
-        }
+        rows = _brain.memory.get_interaction_history(limit=80)
+        grouped = build_grouped_history(rows)
+        grouped["items"] = [
+            {"user": row["user_text"], "jarvis": row["response"]}
+            for row in rows
+        ]
+        return grouped
 
     @app.post("/api/chat")
     async def chat(payload: ChatRequest):

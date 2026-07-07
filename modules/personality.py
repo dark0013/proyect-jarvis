@@ -75,6 +75,13 @@ def clarify(message, title=USER_TITLE):
     return f"Permitame aclarar, {title}. {message}"
 
 
+def greeting(title=USER_TITLE):
+    return (
+        f"Buenos dias, {title}. Todos los sistemas estan en linea. "
+        f"En que puedo ayudarle?"
+    )
+
+
 def voice_phrase(key, title=USER_TITLE):
     phrases = {
         "voice_ready": f"Sistemas de voz en linea, {title}.",

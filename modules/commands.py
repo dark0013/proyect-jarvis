@@ -5,7 +5,7 @@ import subprocess
 import unicodedata
 
 from config import USER_TITLE
-from modules.personality import action_done, clarify, confirm, opening, with_title
+from modules.personality import action_done, clarify, confirm, greeting, opening, with_title
 
 
 APPS = {
@@ -83,8 +83,22 @@ def open_app_by_name(app_name):
         return with_title(f"No he podido abrir {normalized}")
 
 
+GREETINGS = {
+    "hola",
+    "hola jarvis",
+    "hey jarvis",
+    "buenos dias",
+    "buenas tardes",
+    "buenas noches",
+    "saludos",
+}
+
+
 def handle_command(text: str, memory):
     normalized = clean_text(text)
+
+    if normalized in GREETINGS:
+        return greeting()
 
     if normalized in {"hora", "que hora es", "que hora es?"}:
         return with_title(f"Son las {datetime.now().strftime('%H:%M:%S')}")

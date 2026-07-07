@@ -56,12 +56,17 @@
       </aside>
 
       <section class="panel panel-center">
-        <h2 class="panel-title"><span>◎</span> INTERFAZ NEURAL</h2>
-        <div class="conversation" id="conversation">
-          <div class="message jarvis-msg boot-msg">
-            <span class="label">JARVIS</span>
-            <p>Sistemas en linea. Interfaz HUD activa. A sus ordenes, senor.</p>
+        <div class="center-head">
+          <h2 class="panel-title"><span>◎</span> INTERFAZ NEURAL</h2>
+          <div class="chat-filters" id="chat-filters">
+            <button type="button" class="filter-chip active" data-filter="all">TODOS</button>
+            <button type="button" class="filter-chip" data-filter="today">HOY</button>
+            <button type="button" class="filter-chip" data-filter="sessions">SESIONES</button>
           </div>
+        </div>
+        <div class="topic-bar" id="topic-bar"></div>
+        <div class="chat-shell">
+          <div class="conversation" id="conversation"></div>
         </div>
         <div class="live-transcript" id="live-transcript"></div>
         <div class="waveform" id="waveform">
@@ -96,6 +101,7 @@
             autocomplete="off"
           />
         </div>
+        <button type="button" class="btn-mic" id="mic-btn" title="Hablar con Jarvis">MIC</button>
         <button type="submit" class="btn-send">ENVIAR</button>
       </form>
     </footer>

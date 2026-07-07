@@ -1,27 +1,77 @@
 import json
+import re
 
 import requests
 
 from config import ENABLE_TOOLS, MAX_TOOL_ROUNDS, MODEL, OLLAMA_CHAT_URL, OLLAMA_TIMEOUT, USER_TITLE
+from modules.commands import clean_text
 from modules.logger import setup_logger
-from modules.personality import build_system_prompt, with_title
+from modules.personality import build_system_prompt, greeting, with_title
 from modules.tools import execute_tool, get_tool_definitions
 
 
 logger = setup_logger("jarvis.agent")
+
+CONVERSATIONAL_HINTS = {
+    "hola",
+    "hola jarvis",
+    "hey jarvis",
+    "buenos dias",
+    "buenas tardes",
+    "buenas noches",
+    "gracias",
+    "muchas gracias",
+    "como estas",
+    "quien eres",
+    "que eres",
+    "que puedes hacer",
+    "ayuda",
+}
+
+ACTION_HINTS = (
+    "abre",
+    "abrir",
+    "clima",
+    "tiempo",
+    "busca",
+    "buscar",
+    "volumen",
+    "silenciar",
+    "recuerda",
+    "recordar",
+    "recordatorio",
+    "estado",
+    "hora",
+    "carpeta",
+    "aplicacion",
+    "app",
+)
 
 
 class Agent:
     def __init__(self, memory):
         self.memory = memory
 
-    def _chat(self, messages):
+    def _needs_tools(self, user_input):
+        if not ENABLE_TOOLS:
+            return False
+
+        normalized = clean_text(user_input)
+        if normalized in CONVERSATIONAL_HINTS:
+            return False
+
+        if any(hint in normalized for hint in ACTION_HINTS):
+            return True
+
+        return False
+
+    def _chat(self, messages, use_tools=False):
         payload = {
             "model": MODEL,
             "messages": messages,
             "stream": False,
         }
-        if ENABLE_TOOLS:
+        if use_tools:
             payload["tools"] = get_tool_definitions()
 
         response = requests.post(
@@ -32,22 +82,32 @@ class Agent:
         response.raise_for_status()
         return response.json()
 
-    def _build_messages(self, user_input):
+    def _build_messages(self, user_input, include_tools_hint=False):
         facts = self.memory.get_facts()
-        recent = self.memory.get_recent_interactions()
+        recent = self.memory.get_recent_interactions(limit=4)
         system_prompt = build_system_prompt(
             user_input="",
             facts=facts,
             recent_interactions=recent,
             user_title=USER_TITLE,
         )
-        system_prompt += """
+
+        if include_tools_hint:
+            system_prompt += """
 
 Herramientas:
-- Tienes herramientas del sistema para ejecutar acciones reales.
-- Usa herramientas cuando el usuario pida abrir apps, clima, busquedas, volumen, recordatorios o estado del PC.
-- Tras usar herramientas, responde al usuario con naturalidad y estilo Jarvis.
-- No inventes resultados: usa las herramientas.
+- Usa herramientas solo cuando el usuario pida una accion concreta.
+- Para saludos o charla casual, responde con naturalidad sin herramientas.
+- Nunca muestres JSON ni nombres tecnicos de funciones al usuario.
+- Tras usar una herramienta, responde en estilo Jarvis con la informacion obtenida.
+"""
+        else:
+            system_prompt += """
+
+Conversacion:
+- Responde de forma natural y cercana, como Jarvis.
+- No uses herramientas ni menciones funciones del sistema.
+- Nunca muestres JSON al usuario.
 """
 
         messages = [{"role": "system", "content": system_prompt}]
@@ -57,46 +117,110 @@ Herramientas:
         messages.append({"role": "user", "content": user_input})
         return messages
 
-    def run(self, user_input):
-        messages = self._build_messages(user_input)
+    def _sanitize_content(self, content):
+        if not content:
+            return ""
+
+        cleaned = content.strip()
+        cleaned = re.sub(
+            r'\{["\']name["\']\s*:\s*["\'][^"\']+["\'].*?\}',
+            "",
+            cleaned,
+            flags=re.DOTALL,
+        )
+        cleaned = re.sub(r"\s+", " ", cleaned).strip()
+        return cleaned
+
+    def _extract_inline_tool_call(self, content):
+        match = re.search(
+            r'\{["\']name["\']\s*:\s*["\']([^"\']+)["\'].*?\}',
+            content,
+            flags=re.DOTALL,
+        )
+        if not match:
+            return None, None
 
         try:
-            for round_index in range(MAX_TOOL_ROUNDS):
-                data = self._chat(messages)
-                message = data.get("message", {})
-                content = (message.get("content") or "").strip()
-                tool_calls = message.get("tool_calls") or []
+            payload = json.loads(match.group(0).replace("'", '"'))
+        except json.JSONDecodeError:
+            return None, None
 
-                if not tool_calls:
-                    return content or with_title("No he podido generar una respuesta.")
+        name = payload.get("name")
+        params = payload.get("parameters") or payload.get("arguments") or {}
+        if name:
+            return name, params
+        return None, None
 
-                messages.append(message)
-                for tool_call in tool_calls:
-                    function = tool_call.get("function", {})
-                    tool_name = function.get("name", "")
-                    raw_args = function.get("arguments", {})
-                    if isinstance(raw_args, str):
-                        try:
-                            raw_args = json.loads(raw_args)
-                        except json.JSONDecodeError:
-                            raw_args = {}
+    def _chat_simple(self, user_input):
+        messages = self._build_messages(user_input, include_tools_hint=False)
+        data = self._chat(messages, use_tools=False)
+        content = self._sanitize_content(data.get("message", {}).get("content", ""))
+        return content or greeting()
 
-                    logger.info("Tool call: %s | %s", tool_name, raw_args)
-                    result = execute_tool(tool_name, raw_args, self.memory)
-                    self.memory.log_action(tool_name, json.dumps(raw_args, ensure_ascii=False))
-                    messages.append(
+    def _chat_with_tools(self, user_input):
+        messages = self._build_messages(user_input, include_tools_hint=True)
+
+        for round_index in range(MAX_TOOL_ROUNDS):
+            data = self._chat(messages, use_tools=True)
+            message = data.get("message", {})
+            content = self._sanitize_content(message.get("content") or "")
+            tool_calls = message.get("tool_calls") or []
+
+            if not tool_calls:
+                inline_name, inline_args = self._extract_inline_tool_call(
+                    message.get("content") or ""
+                )
+                if inline_name:
+                    tool_calls = [
                         {
-                            "role": "tool",
-                            "content": result,
+                            "function": {
+                                "name": inline_name,
+                                "arguments": inline_args,
+                            }
                         }
-                    )
+                    ]
+                elif content:
+                    return content
 
-                if round_index == MAX_TOOL_ROUNDS - 1:
-                    final = self._chat(messages)
-                    return (final.get("message", {}).get("content") or result).strip()
+            if not tool_calls:
+                return greeting()
 
-            return with_title("He alcanzado el limite de acciones para esta solicitud.")
+            messages.append(message)
+            last_result = ""
+            for tool_call in tool_calls:
+                function = tool_call.get("function", {})
+                tool_name = function.get("name", "")
+                raw_args = function.get("arguments", {})
+                if isinstance(raw_args, str):
+                    try:
+                        raw_args = json.loads(raw_args)
+                    except json.JSONDecodeError:
+                        raw_args = {}
 
+                logger.info("Tool call: %s | %s", tool_name, raw_args)
+                last_result = execute_tool(tool_name, raw_args, self.memory)
+                self.memory.log_action(
+                    tool_name,
+                    json.dumps(raw_args, ensure_ascii=False),
+                )
+                messages.append({"role": "tool", "content": last_result})
+
+            final = self._chat(messages, use_tools=False)
+            final_content = self._sanitize_content(
+                final.get("message", {}).get("content", "")
+            )
+            if final_content:
+                return final_content
+            if last_result:
+                return last_result
+
+        return with_title("He alcanzado el limite de acciones para esta solicitud.")
+
+    def run(self, user_input):
+        try:
+            if self._needs_tools(user_input):
+                return self._chat_with_tools(user_input)
+            return self._chat_simple(user_input)
         except requests.exceptions.ConnectionError:
             return with_title("No puedo conectar con Ollama. Revisa que este abierto")
         except requests.exceptions.Timeout:
