@@ -5,7 +5,7 @@ from modules.voice import VoiceAssistant
 
 
 def run_text_mode(brain):
-    print("Jarvis iniciado")
+    print("Jarvis en linea. A sus ordenes, senor.")
     print("Escribe 'salir' para terminar")
 
     while True:

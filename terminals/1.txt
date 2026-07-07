@@ -1,0 +1,61 @@
+---
+pid: 32484
+cwd: "C:\Users\lator\Documents\PYTHON\jarvis"
+command: "python -m pip install PyAudio 2>&1"
+started_at: 2026-07-07T22:25:53.595Z
+running_for_ms: 299994   
+---
+Collecting PyAudio
+  Using cached PyAudio-0.2.14.tar.gz (47 kB)
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: PyAudio
+  Building wheel for PyAudio (pyproject.toml): started
+  Building wheel for PyAudio (pyproject.toml): finished with status 'error'
+Failed to build PyAudio
+python :   error: subprocess-exited-with-error
+En l�nea: 1 Car�cter: 1
++ python -m pip install PyAudio 2>&1
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (  error: subprocess-exited-with-error:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  
+  × Building wheel for PyAudio (pyproject.toml) did not run successfully.
+  │ exit code: 1
+  ╰─> [22 lines of output]
+      WARNING:root:Warning: VCPKG_PATH envrionment variable not set.
+      C:\Users\lator\AppData\Local\Temp\pip-build-env-4tfkzi34\overlay\Lib\site-packages\setuptools\dist.py:765: 
+SetuptoolsDeprecationWarning: License classifiers are deprecated.
+      !!
+      
+              ********************************************************************************
+              Please consider removing the following classifiers in favor of a SPDX license expression:
+      
+              License :: OSI Approved :: MIT License
+      
+              See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+              ********************************************************************************
+      
+      !!
+        self._finalize_license_expression()
+      INFO:root:running bdist_wheel
+      INFO:root:running build
+      INFO:root:running build_py
+      INFO:root:creating build\lib.win-amd64-cpython-314\pyaudio
+      INFO:root:copying src\pyaudio\__init__.py -> build\lib.win-amd64-cpython-314\pyaudio
+      INFO:root:running build_ext
+      INFO:root:building 'pyaudio._portaudio' extension
+      error: Microsoft Visual C++ 14.0 or greater is required. Get it with "Microsoft C++ Build Tools": 
+https://visualstudio.microsoft.com/visual-cpp-build-tools/
+      [end of output]
+  
+  note: This error originates from a subprocess, and is likely not a problem with pip.
+  ERROR: Failed building wheel for PyAudio
+error: failed-wheel-build-for-install
+× Failed to build installable wheels for some pyproject.toml based projects
+╰─> PyAudio

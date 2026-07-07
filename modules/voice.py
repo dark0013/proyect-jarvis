@@ -1,8 +1,4 @@
 import re
-import os
-import subprocess
-
-import pyttsx3
 
 try:
     import speech_recognition as sr
@@ -21,40 +17,11 @@ from config import (
     VOICE_COMMAND_SECONDS,
     VOICE_PYAUDIO_COMMAND_LIMIT,
     VOICE_PYAUDIO_WAKE_LIMIT,
-    VOICE_RATE,
     VOICE_WAKE_SECONDS,
     WAKE_WORD,
 )
-
-
-class PowerShellSpeaker:
-    def __init__(self, rate=0):
-        self.rate = rate
-
-    def say(self, text):
-        env = os.environ.copy()
-        env["JARVIS_SPEECH_TEXT"] = text
-        env["JARVIS_SPEECH_RATE"] = str(self.rate)
-        subprocess.run(
-            [
-                "powershell",
-                "-NoProfile",
-                "-Command",
-                (
-                    "Add-Type -AssemblyName System.Speech; "
-                    "$s = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
-                    "$s.Rate = [int]$env:JARVIS_SPEECH_RATE; "
-                    "$s.Speak($env:JARVIS_SPEECH_TEXT)"
-                ),
-            ],
-            env=env,
-            check=False,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
-
-    def runAndWait(self):
-        return None
+from modules.personality import voice_phrase
+from modules.speaker import JarvisSpeaker
 
 
 class VoiceAssistant:
@@ -62,7 +29,7 @@ class VoiceAssistant:
         self.brain = brain
         self.wake_word = WAKE_WORD.lower()
         self.recognizer = self._build_recognizer()
-        self.speaker = self._build_speaker()
+        self.speaker = JarvisSpeaker()
 
     def _build_recognizer(self):
         if sr is None:
@@ -73,14 +40,6 @@ class VoiceAssistant:
         recognizer.pause_threshold = 0.8
         recognizer.phrase_threshold = 0.25
         return recognizer
-
-    def _build_speaker(self):
-        try:
-            speaker = pyttsx3.init()
-            speaker.setProperty("rate", VOICE_RATE)
-            return speaker
-        except Exception:
-            return PowerShellSpeaker()
 
     def speak(self, text):
         if not text:
@@ -141,6 +100,23 @@ class VoiceAssistant:
         normalized = command.lower().strip()
         return normalized in {"abre", "abrir", "recuerda", "recordar", "guarda"}
 
+    def _print_startup(self):
+        print(f"Modo voz activo. Di '{WAKE_WORD}' para activarme.")
+        print("Di 'salir' despues de activarme para terminar.")
+        print(f"Voz seleccionada: {self.speaker.describe()}")
+
+    def _handle_command(self, command):
+        print(f"Tu: {command}")
+        if command.lower().strip() == "salir":
+            self.speak(voice_phrase("goodbye"))
+            return False
+
+        response = self.brain.process(command)
+        print("Jarvis:")
+        print(response)
+        self.speak(response)
+        return True
+
     def run(self):
         if sr is None:
             print("Falta instalar SpeechRecognition.")
@@ -158,9 +134,8 @@ class VoiceAssistant:
             self._run_sounddevice()
             return
 
-        print(f"Modo voz activo. Di '{WAKE_WORD}' para activarme.")
-        print("Di 'salir' despues de activarme para terminar.")
-        self.speak("Modo voz activo.")
+        self._print_startup()
+        self.speak(voice_phrase("voice_ready"))
 
         with microphone as source:
             print("Calibrando ruido ambiente...")
@@ -174,7 +149,7 @@ class VoiceAssistant:
                 )
 
                 if heard == "__speech_service_error__":
-                    message = "No puedo conectar con el servicio de reconocimiento de voz."
+                    message = voice_phrase("speech_error")
                     print(message)
                     self.speak(message)
                     continue
@@ -188,7 +163,7 @@ class VoiceAssistant:
                     continue
 
                 if not command:
-                    self.speak("Te escucho.")
+                    self.speak(voice_phrase("listening"))
                     print("Esperando orden...")
                     command = self._listen_once(
                         source,
@@ -197,31 +172,23 @@ class VoiceAssistant:
                     )
 
                 if not command or self._is_incomplete_command(command):
-                    self.speak("No te entendi completo. Repite la orden.")
+                    self.speak(voice_phrase("misunderstood"))
                     continue
 
-                print(f"Tu: {command}")
-                if command.lower().strip() == "salir":
-                    self.speak("Hasta luego.")
+                if not self._handle_command(command):
                     break
 
-                response = self.brain.process(command)
-                print("Jarvis:")
-                print(response)
-                self.speak(response)
-
     def _run_sounddevice(self):
-        print(f"Modo voz activo. Di '{WAKE_WORD}' para activarme.")
+        self._print_startup()
         print("Usando sounddevice porque PyAudio no esta disponible.")
-        print("Di 'salir' despues de activarme para terminar.")
-        self.speak("Modo voz activo.")
+        self.speak(voice_phrase("voice_ready"))
 
         while True:
             print(f"Escuchando palabra de activacion: {WAKE_WORD}")
             heard = self._listen_with_sounddevice(seconds=VOICE_WAKE_SECONDS)
 
             if heard == "__speech_service_error__":
-                message = "No puedo conectar con el servicio de reconocimiento de voz."
+                message = voice_phrase("speech_error")
                 print(message)
                 self.speak(message)
                 continue
@@ -235,20 +202,13 @@ class VoiceAssistant:
                 continue
 
             if not command:
-                self.speak("Te escucho.")
+                self.speak(voice_phrase("listening"))
                 print("Esperando orden...")
                 command = self._listen_with_sounddevice(seconds=VOICE_COMMAND_SECONDS)
 
             if not command or self._is_incomplete_command(command):
-                self.speak("No te entendi completo. Repite la orden.")
+                self.speak(voice_phrase("misunderstood"))
                 continue
 
-            print(f"Tu: {command}")
-            if command.lower().strip() == "salir":
-                self.speak("Hasta luego.")
+            if not self._handle_command(command):
                 break
-
-            response = self.brain.process(command)
-            print("Jarvis:")
-            print(response)
-            self.speak(response)

@@ -1,5 +1,6 @@
 SpeechRecognition==3.17.0
 PyAudio==0.2.14
 pyttsx3
+edge-tts
 sounddevice==0.5.5
 numpy==2.5.0

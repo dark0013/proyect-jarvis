@@ -3,6 +3,9 @@ import os
 import subprocess
 import unicodedata
 
+from config import USER_TITLE
+from modules.personality import action_done, clarify, confirm, opening, with_title
+
 
 APPS = {
     "bloc de notas": "notepad.exe",
@@ -50,9 +53,9 @@ def build_memory_response(memory):
         )
 
     if not lines:
-        return (
+        return clarify(
             "Aun no tengo recuerdos ni conversaciones guardadas. "
-            "Para guardar algo importante, dime: recordar que ..."
+            "Para guardar algo importante, puede decirme: recordar que ..."
         )
 
     return "\n".join(lines)
@@ -62,7 +65,7 @@ def handle_command(text: str, memory):
     normalized = clean_text(text)
 
     if normalized in {"hora", "que hora es", "que hora es?"}:
-        return f"Son las {datetime.now().strftime('%H:%M:%S')}"
+        return with_title(f"Son las {datetime.now().strftime('%H:%M:%S')}")
 
     if normalized in {
         "como haces para recordar",
@@ -72,7 +75,10 @@ def handle_command(text: str, memory):
         "que hago para que tengas recuerdo de mi",
         "que hago para que tengas recuerdos de mi",
     }:
-        return "Dime: recordar que ... Por ejemplo: recordar que mi nombre es Luis."
+        return confirm(
+            "Puede decirme: recordar que ... "
+            "Por ejemplo: recordar que mi nombre es Luis."
+        )
 
     memory_prefixes = (
         "recordar que ",
@@ -87,8 +93,8 @@ def handle_command(text: str, memory):
     if matched_prefix:
         fact = text.strip()[len(matched_prefix):].strip()
         if memory.remember(fact):
-            return f"Recordare que {fact}"
-        return "Dime que quieres que recuerde."
+            return action_done(f"Recordare que {fact}")
+        return clarify("Indiqueme que desea que recuerde.")
 
     if normalized in {
         "recuerdas de mi",
@@ -107,15 +113,18 @@ def handle_command(text: str, memory):
         command = APPS.get(app_name)
         if not command:
             options = ", ".join(sorted(APPS))
-            return f"No tengo permiso para abrir '{app_name}'. Opciones: {options}"
+            return clarify(
+                f"No tengo permiso para abrir '{app_name}'. "
+                f"Opciones disponibles: {options}"
+            )
 
         try:
             if command.startswith("cmd "):
                 subprocess.Popen(command, shell=True)
             else:
                 os.startfile(command)
-            return f"Abriendo {app_name}."
+            return opening(f"Abriendo {app_name}.")
         except OSError:
-            return f"No pude abrir {app_name}."
+            return with_title(f"No he podido abrir {app_name}")
 
     return None
