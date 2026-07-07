@@ -39,6 +39,7 @@ Usa esto si instalas Jarvis desde cero o quieres dejar todo listo de una vez:
 cd ruta\a\jarvis
 python -m pip install requests
 python -m pip install -r requirements-voice.txt
+python -m pip install -r requirements-hud.txt
 ```
 
 ### Dependencias por modo
@@ -159,6 +160,44 @@ Para salir del modo voz:
 
 ```text
 Jarvis salir
+```
+
+### Interfaz HUD futurista (punto 2)
+
+Instala dependencias del HUD:
+
+```powershell
+python -m pip install -r requirements-hud.txt
+```
+
+Abre la interfaz grafica:
+
+```powershell
+python jarvis.py --hud
+```
+
+Con voz + HUD sincronizados:
+
+```powershell
+python jarvis.py --hud --voice
+```
+
+La interfaz se abre en `http://127.0.0.1:8765` e incluye:
+
+- Estetica futurista (azul neon, paneles holograficos, radar, scanlines)
+- Reloj, clima, bateria y estado de Ollama en tiempo real
+- Conversacion visual sincronizada con voz
+- Indicadores: `STANDBY`, `ESCUCHANDO`, `PROCESANDO`, `HABLANDO`
+- Recordatorios pendientes
+- Campo de texto para enviar ordenes desde el HUD
+
+Configuracion en `config.py`:
+
+```python
+HUD_ENABLED = False      # True = abrir HUD siempre
+HUD_HOST = "127.0.0.1"
+HUD_PORT = 8765
+HUD_OPEN_BROWSER = True
 ```
 
 ### Modo conversacion continua
@@ -543,6 +582,8 @@ No le he entendido del todo, senor. Podria repetir la orden, por favor.
 | `numpy` | `requirements-voice.txt` | Audio para `sounddevice` |
 | `pyttsx3` | `requirements-voice.txt` | Voz local de respaldo |
 | `edge-tts` | `requirements-voice.txt` | Voz principal de Jarvis |
+| `fastapi` | `requirements-hud.txt` | API del HUD |
+| `uvicorn` | `requirements-hud.txt` | Servidor web del HUD |
 
 ### Librerias estandar de Python
 

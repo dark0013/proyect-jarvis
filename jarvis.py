@@ -1,14 +1,26 @@
 import argparse
 import json
 
+from config import HUD_ENABLED, HUD_OPEN_BROWSER
 from modules.brain import Brain
 from modules.health import format_health_report, run_health_check
+from modules.hud_server import set_brain, start_hud_server
 from modules.logger import setup_logger
 from modules.proactive import ProactiveMonitor
 from modules.voice import VoiceAssistant
 
 
 logger = setup_logger("jarvis")
+
+
+def maybe_start_hud(brain, enabled):
+    if not enabled:
+        return None
+
+    set_brain(brain)
+    url = start_hud_server(open_browser=HUD_OPEN_BROWSER)
+    print(f"HUD disponible en {url}")
+    return url
 
 
 def run_text_mode(brain, enable_proactive=False):
@@ -45,6 +57,11 @@ def main():
         help="escuchar por microfono y responder con voz",
     )
     parser.add_argument(
+        "--hud",
+        action="store_true",
+        help="abre la interfaz grafica HUD futurista",
+    )
+    parser.add_argument(
         "--daemon",
         action="store_true",
         help="activa monitor proactivo en segundo plano",
@@ -66,11 +83,14 @@ def main():
         print(json.dumps(report, indent=2, ensure_ascii=False))
         return
 
+    hud_active = args.hud or HUD_ENABLED
+    maybe_start_hud(brain, hud_active)
+
     if args.voice:
         VoiceAssistant(brain).run()
         return
 
-    run_text_mode(brain, enable_proactive=args.daemon)
+    run_text_mode(brain, enable_proactive=args.daemon or args.hud)
 
 
 if __name__ == "__main__":

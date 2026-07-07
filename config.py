@@ -54,3 +54,9 @@ BATTERY_ALERT_THRESHOLD = 20
 # Fiabilidad (punto 7)
 LOG_FILE = "logs/jarvis.log"
 LOG_LEVEL = "INFO"
+
+# HUD (punto 2)
+HUD_ENABLED = False
+HUD_HOST = "127.0.0.1"
+HUD_PORT = 8765
+HUD_OPEN_BROWSER = True

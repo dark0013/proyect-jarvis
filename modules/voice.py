@@ -23,6 +23,7 @@ from config import (
     VOICE_WAKE_SECONDS,
     WAKE_WORD,
 )
+from modules.hud_state import hud_state
 from modules.personality import voice_phrase
 from modules.proactive import ProactiveMonitor
 from modules.speaker import JarvisSpeaker
@@ -54,12 +55,16 @@ class VoiceAssistant:
         if not text:
             return
 
+        hud_state.set_mode("speaking")
         self.speaker.say(text)
         self.speaker.runAndWait()
+        hud_state.set_mode("idle")
 
     def _handle_alert(self, message):
         print(f"\n[ALERTA] {message}\n")
+        hud_state.set_alert(message)
         self.speak(message)
+        hud_state.clear_alert()
 
     def _audio_to_text(self, audio):
         try:
@@ -160,11 +165,14 @@ class VoiceAssistant:
             return "continue"
 
         print(f"Oido: {heard}")
+        hud_state.set_mode("listening")
+        hud_state.set_transcript(heard)
         command = self._extract_command(heard, require_wake_word=require_wake_word)
         if command is None:
             return "continue"
 
         if not command:
+            hud_state.set_mode("listening")
             self.speak(voice_phrase("listening"))
             return "await_order"
 

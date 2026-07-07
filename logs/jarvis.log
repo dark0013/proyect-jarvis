@@ -21,3 +21,9 @@
 2026-07-07 17:52:52,462 | INFO | jarvis.brain | Respuesta agente generada
 2026-07-07 17:53:37,506 | INFO | jarvis.proactive | Monitor proactivo detenido
 2026-07-07 17:53:37,506 | INFO | jarvis.proactive | Monitor proactivo detenido
+2026-07-07 17:59:06,414 | INFO | jarvis.hud | HUD iniciado en http://127.0.0.1:8765
+2026-07-07 18:04:06,802 | INFO | jarvis | Jarvis iniciado
+2026-07-07 18:04:06,836 | INFO | jarvis.hud | HUD iniciado en http://127.0.0.1:8765
+2026-07-07 18:04:06,836 | INFO | jarvis.hud | HUD iniciado en http://127.0.0.1:8765
+2026-07-07 18:04:06,836 | INFO | jarvis.proactive | Monitor proactivo iniciado
+2026-07-07 18:04:06,836 | INFO | jarvis.proactive | Monitor proactivo iniciado

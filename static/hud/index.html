@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>J.A.R.V.I.S. HUD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/style.css" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+  <div class="scanlines"></div>
+  <div class="corner corner-tl"></div>
+  <div class="corner corner-tr"></div>
+  <div class="corner corner-bl"></div>
+  <div class="corner corner-br"></div>
+
+  <div class="hud">
+    <header class="hud-header panel">
+      <div class="brand">
+        <div class="brand-icon">
+          <div class="ring ring-outer"></div>
+          <div class="ring ring-inner"></div>
+          <span class="core">J</span>
+        </div>
+        <div>
+          <h1>J.A.R.V.I.S.</h1>
+          <p class="subtitle">Just A Rather Very Intelligent System</p>
+        </div>
+      </div>
+      <div class="header-meta">
+        <div class="chip" id="mode-chip">STANDBY</div>
+        <div class="clock">
+          <span id="clock-time">00:00:00</span>
+          <span id="clock-date">--/--/----</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="hud-main">
+      <aside class="panel panel-side left">
+        <h2 class="panel-title"><span>◈</span> SISTEMAS</h2>
+        <ul class="metrics" id="systems-list">
+          <li><span>Ollama</span><strong id="sys-ollama">--</strong></li>
+          <li><span>Red</span><strong id="sys-net">--</strong></li>
+          <li><span>Bateria</span><strong id="sys-battery">--</strong></li>
+          <li><span>Recuerdos</span><strong id="sys-facts">--</strong></li>
+        </ul>
+        <div class="radar">
+          <div class="radar-sweep"></div>
+          <div class="radar-dot"></div>
+        </div>
+      </aside>
+
+      <section class="panel panel-center">
+        <h2 class="panel-title"><span>◎</span> INTERFAZ NEURAL</h2>
+        <div class="conversation" id="conversation">
+          <div class="message jarvis-msg boot-msg">
+            <span class="label">JARVIS</span>
+            <p>Sistemas en linea. Interfaz HUD activa. A sus ordenes, senor.</p>
+          </div>
+        </div>
+        <div class="live-transcript" id="live-transcript"></div>
+        <div class="waveform" id="waveform">
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <aside class="panel panel-side right">
+        <h2 class="panel-title"><span>◆</span> TELEMETRIA</h2>
+        <div class="weather-card">
+          <p class="weather-label">CLIMA</p>
+          <p class="weather-text" id="weather-text">Consultando...</p>
+        </div>
+        <div class="reminders">
+          <p class="weather-label">RECORDATORIOS</p>
+          <ul id="reminders-list">
+            <li class="empty">Sin recordatorios</li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="panel hud-footer">
+      <form id="chat-form" class="chat-form">
+        <div class="input-wrap">
+          <span class="prompt">&gt;</span>
+          <input
+            id="chat-input"
+            type="text"
+            placeholder="Escribe una orden para Jarvis..."
+            autocomplete="off"
+          />
+        </div>
+        <button type="submit" class="btn-send">ENVIAR</button>
+      </form>
+    </footer>
+  </div>
+
+  <div class="alert-banner hidden" id="alert-banner"></div>
+
+  <script src="/assets/app.js"></script>
+</body>
+</html>
