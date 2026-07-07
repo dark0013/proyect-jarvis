@@ -1,12 +1,20 @@
-OLLAMA_URL = "http://localhost:11434/api/generate"
+OLLAMA_BASE_URL = "http://localhost:11434"
+OLLAMA_URL = f"{OLLAMA_BASE_URL}/api/generate"
+OLLAMA_CHAT_URL = f"{OLLAMA_BASE_URL}/api/chat"
 MODEL = "llama3.1"
 DB_PATH = "memory.db"
-OLLAMA_TIMEOUT = 30
+OLLAMA_TIMEOUT = 45
 WAKE_WORD = "jarvis"
 SPEECH_LANGUAGE = "es-ES"
 
 # Personalidad Jarvis
 USER_TITLE = "señor"
+
+# Agente y herramientas
+ENABLE_TOOLS = True
+MAX_TOOL_ROUNDS = 5
+DEFAULT_CITY = "Madrid"
+WEB_SEARCH_TIMEOUT = 10
 
 # Voz: auto intenta edge-tts, luego pyttsx3, luego PowerShell
 # Opciones: auto | edge | pyttsx3 | powershell
@@ -33,3 +41,16 @@ VOICE_WAKE_SECONDS = 6
 VOICE_COMMAND_SECONDS = 12
 VOICE_PYAUDIO_WAKE_LIMIT = 7
 VOICE_PYAUDIO_COMMAND_LIMIT = 14
+
+# Conversacion continua (punto 5)
+CONVERSATION_MODE = True
+CONVERSATION_TIMEOUT = 45
+
+# Proactividad (punto 4)
+PROACTIVE_ENABLED = True
+PROACTIVE_CHECK_INTERVAL = 30
+BATTERY_ALERT_THRESHOLD = 20
+
+# Fiabilidad (punto 7)
+LOG_FILE = "logs/jarvis.log"
+LOG_LEVEL = "INFO"

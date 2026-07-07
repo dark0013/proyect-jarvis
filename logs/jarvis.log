@@ -1,0 +1,23 @@
+2026-07-07 17:43:53,714 | INFO | jarvis | Jarvis iniciado
+2026-07-07 17:44:05,156 | INFO | jarvis.brain | Comando local: que hora es
+2026-07-07 17:44:05,932 | INFO | jarvis.brain | Comando local: clima en Madrid
+2026-07-07 17:45:00,451 | INFO | jarvis.brain | Respuesta agente generada
+2026-07-07 17:46:49,749 | INFO | jarvis.brain | Comando local: busca quien creo Python
+2026-07-07 17:46:57,495 | INFO | jarvis.brain | Comando local: recuerdame en 1m probar recordatorio
+2026-07-07 17:46:57,563 | INFO | jarvis.brain | Comando local: abre la calculadora
+2026-07-07 17:50:11,860 | INFO | jarvis | Jarvis iniciado
+2026-07-07 17:50:41,471 | INFO | jarvis | Jarvis iniciado
+2026-07-07 17:50:41,472 | INFO | jarvis.proactive | Monitor proactivo iniciado
+2026-07-07 17:50:41,472 | INFO | jarvis.proactive | Monitor proactivo iniciado
+2026-07-07 17:50:43,567 | INFO | jarvis.proactive | Recordatorio entregado: probar recordatorio
+2026-07-07 17:50:43,567 | INFO | jarvis.proactive | Recordatorio entregado: probar recordatorio
+2026-07-07 17:51:19,947 | INFO | jarvis.agent | Tool call: get_weather | {'city': 'Madrid'}
+2026-07-07 17:51:19,947 | INFO | jarvis.agent | Tool call: get_weather | {'city': 'Madrid'}
+2026-07-07 17:51:30,597 | INFO | jarvis.brain | Respuesta agente generada
+2026-07-07 17:51:30,597 | INFO | jarvis.brain | Respuesta agente generada
+2026-07-07 17:52:08,454 | INFO | jarvis.brain | Respuesta agente generada
+2026-07-07 17:52:08,454 | INFO | jarvis.brain | Respuesta agente generada
+2026-07-07 17:52:52,462 | INFO | jarvis.brain | Respuesta agente generada
+2026-07-07 17:52:52,462 | INFO | jarvis.brain | Respuesta agente generada
+2026-07-07 17:53:37,506 | INFO | jarvis.proactive | Monitor proactivo detenido
+2026-07-07 17:53:37,506 | INFO | jarvis.proactive | Monitor proactivo detenido

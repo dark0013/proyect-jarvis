@@ -5,7 +5,7 @@ from config import DB_PATH
 
 class Memory:
     def __init__(self):
-        self.conn = sqlite3.connect(DB_PATH)
+        self.conn = sqlite3.connect(DB_PATH, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
         self.create_table()
 
@@ -22,6 +22,23 @@ class Memory:
         CREATE TABLE IF NOT EXISTS facts (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             text TEXT NOT NULL UNIQUE,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+        """)
+        self.conn.execute("""
+        CREATE TABLE IF NOT EXISTS reminders (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            text TEXT NOT NULL,
+            remind_at TEXT NOT NULL,
+            delivered INTEGER DEFAULT 0,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+        """)
+        self.conn.execute("""
+        CREATE TABLE IF NOT EXISTS action_log (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            action_name TEXT NOT NULL,
+            details TEXT,
             created_at TEXT DEFAULT CURRENT_TIMESTAMP
         )
         """)
@@ -78,3 +95,47 @@ class Memory:
             (limit,)
         ).fetchall()
         return list(reversed(rows))
+
+    def add_reminder(self, text, remind_at):
+        self.conn.execute(
+            "INSERT INTO reminders (text, remind_at) VALUES (?, ?)",
+            (text.strip(), remind_at)
+        )
+        self.conn.commit()
+
+    def get_pending_reminders(self):
+        rows = self.conn.execute(
+            """
+            SELECT id, text, remind_at
+            FROM reminders
+            WHERE delivered = 0
+            ORDER BY remind_at ASC
+            """
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+    def get_due_reminders(self, now_text):
+        rows = self.conn.execute(
+            """
+            SELECT id, text, remind_at
+            FROM reminders
+            WHERE delivered = 0 AND remind_at <= ?
+            ORDER BY remind_at ASC
+            """,
+            (now_text,)
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+    def mark_reminder_delivered(self, reminder_id):
+        self.conn.execute(
+            "UPDATE reminders SET delivered = 1 WHERE id = ?",
+            (reminder_id,)
+        )
+        self.conn.commit()
+
+    def log_action(self, action_name, details=""):
+        self.conn.execute(
+            "INSERT INTO action_log (action_name, details) VALUES (?, ?)",
+            (action_name, details)
+        )
+        self.conn.commit()

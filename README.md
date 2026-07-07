@@ -161,6 +161,41 @@ Para salir del modo voz:
 Jarvis salir
 ```
 
+### Modo conversacion continua
+
+Tras activar a Jarvis, puedes seguir hablando **sin repetir** `jarvis` durante `CONVERSATION_TIMEOUT` segundos (por defecto 45).
+
+Ejemplo:
+
+```text
+Jarvis que hora es
+(Jarvis responde)
+que clima hace en Madrid
+(continua la conversacion sin decir jarvis otra vez)
+```
+
+### Diagnostico del sistema
+
+```powershell
+python jarvis.py --health
+```
+
+Comprueba internet, Ollama, base de datos y recordatorios pendientes.
+
+### Modo daemon (proactividad en texto)
+
+```powershell
+python jarvis.py --daemon
+```
+
+Activa recordatorios, alertas de bateria baja y avisos si Ollama deja de responder.
+
+### Arranque rapido en voz
+
+```powershell
+.\scripts\start_jarvis.ps1
+```
+
 ## Comandos disponibles
 
 ### Hora
@@ -213,6 +248,70 @@ abrir calculadora
 
 Si la app no esta en la lista, Jarvis responde con las opciones permitidas.
 
+### Clima
+
+```text
+clima en Madrid
+tiempo en Barcelona
+clima de Valencia
+```
+
+### Busqueda web
+
+```text
+buscar Python
+busca quien invento la bombilla
+```
+
+### Volumen
+
+```text
+subir volumen
+bajar volumen
+silenciar
+```
+
+### Carpetas
+
+```text
+abre carpeta documentos
+abre carpeta descargas
+abre carpeta escritorio
+```
+
+### Recordatorios
+
+```text
+recuerdame en 30m llamar a Luis
+recuerdame a las 18:00 reunion
+recordatorios
+```
+
+### Sistema
+
+```text
+estado del sistema
+salud
+diagnostico
+```
+
+### Agente con herramientas (IA + acciones)
+
+Si el comando no coincide con una regla local, Jarvis usa Ollama con **function calling** para ejecutar acciones como:
+
+- abrir apps
+- consultar clima
+- buscar en internet
+- controlar volumen
+- crear recordatorios
+- consultar estado del PC
+
+Ejemplo:
+
+```text
+necesito el clima de Sevilla y luego abre chrome
+```
+
 ## Configuracion
 
 La configuracion principal esta en `config.py`.
@@ -228,6 +327,16 @@ SPEECH_LANGUAGE = "es-ES"
 USER_TITLE = "señor"
 TTS_ENGINE = "auto"
 EDGE_VOICE = "es-ES-AlvaroNeural"
+
+ENABLE_TOOLS = True
+MAX_TOOL_ROUNDS = 5
+DEFAULT_CITY = "Madrid"
+CONVERSATION_MODE = True
+CONVERSATION_TIMEOUT = 45
+PROACTIVE_ENABLED = True
+PROACTIVE_CHECK_INTERVAL = 30
+BATTERY_ALERT_THRESHOLD = 20
+LOG_FILE = "logs/jarvis.log"
 
 VOICE_RATE = 165
 VOICE_VOLUME = 1.0
@@ -251,6 +360,11 @@ Campos importantes:
   - `en-GB-RyanNeural`: acento britanico en ingles.
 - `VOICE_RATE`: velocidad de respuesta hablada con `pyttsx3`.
 - `VOICE_POWERSHELL_RATE`: velocidad si usa PowerShell (`-10` a `10`).
+- `ENABLE_TOOLS`: activa function calling con Ollama.
+- `CONVERSATION_MODE` / `CONVERSATION_TIMEOUT`: conversacion continua sin repetir `jarvis`.
+- `PROACTIVE_ENABLED`: recordatorios y alertas en segundo plano.
+- `DEFAULT_CITY`: ciudad por defecto para clima.
+- `LOG_FILE`: archivo de logs rotativos.
 - `VOICE_WAKE_SECONDS`: segundos que escucha buscando la palabra `jarvis` cuando usa `sounddevice`.
 - `VOICE_COMMAND_SECONDS`: segundos que escucha una orden despues de activarse cuando usa `sounddevice`.
 

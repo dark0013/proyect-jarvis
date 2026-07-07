@@ -1,0 +1,9 @@
+---
+pid: 36548
+cwd: "C:\Users\lator\Documents\PYTHON\jarvis"
+command: "Set-Location C:\\Users\\lator\\Documents\\PYTHON\\jarvis; python -c \"from modules.brain import Brain; b=Brain(); print(b.process('busca quien creo Python'))\""
+started_at: 2026-07-07T22:44:12.866Z
+running_for_ms: 689996   
+---
+Ollama tardo demasiado en responder, señor.
+2026-07-07 17:45:00,451 | INFO | jarvis.brain | Respuesta agente generada
